@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TOBE MOOD MATCH - PREMIUM DOUBLE CODES</title>
+    <title>TOBE MOOD ARCHIVE</title>
     <style>
         :root {
             --bg-color: #040406;
@@ -74,7 +74,6 @@
             text-transform: uppercase;
         }
 
-        /* 原点回帰の6つのムードセレクター */
         .mood-selector {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -117,7 +116,6 @@
             filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
         }
 
-        /* 結果表示エリア（2枚並べるためのグリッド） */
         .results-wrapper {
             display: grid;
             grid-template-columns: 1fr;
@@ -131,7 +129,6 @@
             }
         }
 
-        /* プレミアム楽曲カード */
         .result-card {
             background: var(--card-bg);
             border: 1px solid rgba(255, 255, 255, 0.03);
@@ -210,7 +207,6 @@
             gap: 6px;
         }
 
-        /* 洗練された尖ったレビューテキスト */
         .description-box {
             background: rgba(0, 0, 0, 0.3);
             border-left: 3px solid var(--mood-color);
@@ -226,7 +222,7 @@
 
         .spotify-btn {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             border-radius: 30px;
             cursor: pointer;
             font-size: 0.85rem;
@@ -283,6 +279,7 @@
             font-size: 0.95rem;
             margin-top: 60px;
             letter-spacing: 2px;
+            text-transform: uppercase;
             animation: pulse 2s infinite ease-in-out;
         }
 
@@ -296,9 +293,8 @@
 
 <div class="container">
     <h1>TOBE MOOD ARCHIVE</h1>
-    <p class="subtitle">なにきく？</p>
+    <p class="subtitle">全187の響きから、今この瞬間にシンクロする「本命」と「第二候補」をコード生成</p>
 
-    <!-- 確定の6ムード -->
     <div class="mood-selector">
         <button class="mood-btn" onclick="selectMood('⚡ Hype', '#ff3366', 'rgba(255, 51, 102, 0.15)')">
             <span class="mood-emoji">⚡</span>
@@ -326,7 +322,6 @@
         </button>
     </div>
 
-    <!-- Wカードレイアウト -->
     <div class="results-wrapper">
         <!-- 本命トラック -->
         <div class="result-card card-01" id="resultCard1">
@@ -336,7 +331,7 @@
             <div class="song-title" id="songTitle1">楽曲名</div>
             <div class="artist-name" id="artistName1">アーティスト名</div>
             <div class="description-box" id="songDescription1">解説</div>
-            <a href="#" target="_blank" class="spotify-btn" id="spotifyLink1">SPOTIFY LINK 🎧</a>
+            <a href="#" target="_blank" class="spotify-btn" id="spotifyLink1">SPOTIFYで聴く 🎧</a>
         </div>
 
         <!-- 第二候補トラック -->
@@ -347,11 +342,10 @@
             <div class="song-title" id="songTitle2">楽曲名</div>
             <div class="artist-name" id="artistName2">アーティスト名</div>
             <div class="description-box" id="songDescription2">解説</div>
-            <a href="#" target="_blank" class="spotify-btn" id="spotifyLink2">SPOTIFY LINK 🎧</a>
+            <a href="#" target="_blank" class="spotify-btn" id="spotifyLink2">SPOTIFYで聴く 🎧</a>
         </div>
     </div>
 
-    <!-- 一括シャッフルフッター -->
     <div class="global-footer" id="globalFooter">
         <button class="shuffle-all-btn" onclick="shuffleCurrentMood()">両方の候補を再生成 ↻</button>
     </div>
@@ -377,7 +371,7 @@
         { title: "Revolution", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
         { title: "BAM-BOO", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
         { title: "Rodeo", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
-        { title: "Go Higher", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする. 身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Go Higher", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
         { title: "Tricky", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
         { title: "Breakthrough", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
         { title: "SWITCHing", mood: "⚡ Hype", artist: "IMP.", desc: "鼓膜を鋭利に切り裂く重低音と、IMP.の圧倒的なパッションがシンクロする。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
@@ -424,7 +418,7 @@
         { title: "SYNERGY〜以心伝心〜", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
         { title: "Lady Dangerous", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
         { title: "Ice cream", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
-        { title: "Butterfly", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
+        { title: "Butterfly", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス. 自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
         { title: "CHASE", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
         { title: "IMP.", mood: "🕺 Groove", artist: "IMP.", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.が織りなす至高のアーバン・ダンスグルーヴ。" },
         { title: "Overnight", mood: "🕺 Groove", artist: "IMP.(基俊介,横原悠毅)", desc: "空間の分子を心地よく揺らす、計算され尽くした極上のファンクネス。自然と身体がステップを刻みだす、IMP.(基俊介,横原悠毅)が織りなす至高のアーバン・ダンスグルーヴ。" },
@@ -460,7 +454,7 @@
         { title: "ミチシルベ", mood: "🌈 Pop", artist: "IMP.", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。IMP.の遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
         { title: "Marmalade Romance", mood: "🌈 Pop", artist: "CLASS SEVEN", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。CLASS SEVENの遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
         { title: "Sweet Secret", mood: "🌈 Pop", artist: "CLASS SEVEN", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。CLASS SEVENの遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
-        { title: "シナモンシュガー", mood: "🌈 Pop", artist: "CLASS SEVEN", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。CLASS SEVEN의遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
+        { title: "シナモンシュガー", mood: "🌈 Pop", artist: "CLASS SEVEN", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。CLASS SEVENの遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
         { title: "#LoveToLove", mood: "🌈 Pop", artist: "CLASS SEVEN", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。CLASS SEVENの遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
         { title: "BUGlitch", mood: "🌈 Pop", artist: "Hiromitsu Kitayama", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。Hiromitsu Kitayamaの遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
         { title: "COMIC", mood: "🌈 Pop", artist: "Hiromitsu Kitayama", desc: "日常の景色を鮮やかに塗り替える、眩いばかりのグリッター・サウンド。Hiromitsu Kitayamaの遊び心と無敵の多幸感が弾ける、誰もが口ずさみたくなる王道アンセム。" },
@@ -497,7 +491,7 @@
         { title: "Selfish", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
         { title: "TOTONOTTE", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
         { title: "YOU & I", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
-        { title: "in the Moonlight", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至老のチルアウト。" },
+        { title: "in the Moonlight", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
         { title: "ink.", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
         { title: "my planetarium", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
         { title: "アマテラスヒカリ", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を完全に遮断し、滑らかな夜の静寂へと没入させる洗練されたメロウ・トラック。Hiromitsu Kitayamaの囁くような歌声が思考を優しく溶かしていく至高のチルアウト。" },
@@ -543,7 +537,7 @@
         { title: "dreamy reality", mood: "❤️ Emotional", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにドラマチックな旋律と、魂を揺さぶるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を激しく揺さぶる名曲。" },
         { title: "星に願いを", mood: "❤️ Emotional", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにドラマチックな旋律と、魂を揺さぶるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を激しく揺さぶる名曲。" },
         { title: "サイレントミッドナイト", mood: "❤️ Emotional", artist: "ISSEI", desc: "胸を締め付けるほどにドラマチックな旋律と、魂を揺さぶるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を激しく揺さぶる名曲。" },
-        { title: "Siren", mood: "❤️ Emotional", artist: "ISSEI", desc: "胸を締め付けるほどにドラマチックな旋律と、魂を揺さぶるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し Regular Expression_i。" },
+        { title: "Siren", mood: "❤️ Emotional", artist: "ISSEI", desc: "胸を締め付けるほどにドラマチックな旋律と、魂を揺さぶるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を激しく揺さぶる名曲。" },
 
         // --- 🖤 Dark ---
         { title: "幕ノ内", mood: "🖤 Dark", artist: "Number_i", desc: "重厚で硬質な漆黒のベーストラックと、不敵な影を帯びたマイナーコード。不敵な笑みを浮かべるNumber_iの真骨頂であり、危険な引力で空間を引きずり込む最深の音像。" },
@@ -587,11 +581,11 @@
         const filteredSongs = songDatabase.filter(song => song.mood === currentMood);
 
         if (filteredSongs.length > 0) {
-            // 本命(TRACK 01)をランダム抽出
+            // 本命(TRACK 01)
             const idx1 = Math.floor(Math.random() * filteredSongs.length);
             const song1 = filteredSongs[idx1];
 
-            // 第二候補(TRACK 02)を抽出（同じ曲が被らないように処理）
+            // 第二候補(TRACK 02)
             let song2 = null;
             if (filteredSongs.length > 1) {
                 let idx2 = Math.floor(Math.random() * filteredSongs.length);
@@ -600,11 +594,9 @@
                 }
                 song2 = filteredSongs[idx2];
             } else {
-                // 1曲しか該当がない場合のフォールバック
                 song2 = song1; 
             }
 
-            // カードの表示とアニメーションリセット
             const card1 = document.getElementById('resultCard1');
             const card2 = document.getElementById('resultCard2');
             
