@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOBE TRINITY TUNES</title>
+    <style>
+        :root {
+            --bg-color: #050508;
+            --card-bg: rgba(13, 13, 23, 0.85);
+            --text-color: #ffffff;
+            --spotify-color: #1DB954;
+            --mood-color: #ff0055;
+            --mood-bg-glow: rgba(255, 0, 85, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cinzel', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 750px;
+            height: 750px;
+            background: radial-gradient(circle, var(--mood-bg-glow) 0%, transparent 65%);
+            z-index: 0;
+            pointer-events: none;
+            transition: background 0.8s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            letter-spacing: 6px;
+            background: linear-gradient(180deg, #ffffff 0%, #6e6e80 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #525266;
+            margin-bottom: 40px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* 3つの洗練されたムードセレクター */
+        .mood-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .mood-btn {
+            background: rgba(10, 10, 18, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: #525266;
+            padding: 25px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(15px);
+        }
+
+        .mood-btn:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .mood-btn.active {
+            border-color: var(--mood-color);
+            color: #fff;
+            background: rgba(18, 18, 33, 0.95);
+            box-shadow: 0 15px 35px var(--mood-bg-glow), inset 0 0 20px var(--mood-bg-glow);
+        }
+
+        .mood-emoji {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+        }
+
+        /* プレミアム結果表示カード */
+        .result-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 32px;
+            padding: 55px 45px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+            display: none;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(30px);
+            animation: cardReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-align: left;
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(50px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--mood-color), #ffffff);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 20px;
+        }
+
+        .badge {
+            background: var(--mood-bg-glow);
+            border: 1px solid var(--mood-color);
+            color: #fff;
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .song-title {
+            font-size: 2.6rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            color: #fff;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        .artist-name {
+            font-size: 1.25rem;
+            color: var(--mood-color);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .artist-name::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--mood-color);
+            border-radius: 50%;
+        }
+
+        /* 漆黒に映えるエッジの効いたレビューボックス */
+        .description-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 4px solid var(--mood-color);
+            padding: 25px;
+            border-radius: 0 20px 20px 0;
+            margin-bottom: 40px;
+            line-height: 1.85;
+            color: #c5c5d6;
+            font-size: 1.05rem;
+            letter-spacing: 0.8px;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .shuffle-btn, .spotify-btn {
+            padding: 16px 32px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 800;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .shuffle-btn {
+            background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .shuffle-btn:hover {
+            background: #ffffff;
+            color: #050508;
+            border-color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255,255,255,0.2);
+        }
+
+        .spotify-btn {
+            background: #1DB954;
+            border: 1px solid #1DB954;
+            color: #ffffff;
+        }
+
+        .spotify-btn:hover {
+            background: #1ed760;
+            border-color: #1ed760;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(29, 185, 84, 0.4);
+        }
+
+        .placeholder-text {
+            color: #333344;
+            font-size: 0.95rem;
+            margin-top: 60px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TOBE MUSIC FINDER</h1>
+    <p class="subtitle">何聴く？</p>
+
+    <!-- 厳選された3つの大ムード設定 -->
+    <div class="mood-selector">
+        <button class="mood-btn" onclick="selectMood('⚡ VIBES', '#ff0055', 'rgba(255, 0, 85, 0.18)')">
+            <span class="mood-emoji">⚡</span>
+            <span>VIBES</span>
+        </button>
+        <button class="mood-btn" onclick="selectMood('❤️ HEART', '#00e5ff', 'rgba(0, 229, 255, 0.18)')">
+            <span class="mood-emoji">❤️</span>
+            <span>HEART</span>
+        </button>
+        <button class="mood-btn" onclick="selectMood('🌙 DEEP', '#9d00ff', 'rgba(157, 0, 255, 0.18)')">
+            <span class="mood-emoji">🌙</span>
+            <span>DEEP</span>
+        </button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+        <div class="card-header">
+            <span class="badge" id="moodBadge">AUDIO TARGET</span>
+        </div>
+        <div class="song-title" id="songTitle">楽曲名</div>
+        <div class="artist-name" id="artistName">アーティスト名</div>
+        
+        <div class="description-box" id="songDescription">
+            漆黒に響く、研ぎ澄まされた楽曲の美学がここに展開されます。
+        </div>
+
+        <div class="card-footer">
+            <a href="#" target="_blank" class="spotify-btn" id="spotifyLink">
+                <span>SPOTIFY LINK 🎧</span>
+            </a>
+            <button class="shuffle-btn" onclick="shuffleCurrentMood()">
+                <span>NEXT TRACK ↻</span>
+            </button>
+        </div>
+    </div>
+
+    <p class="placeholder-text" id="placeholder">SELECT TRINITY MODE TO AWAKEN THE SOUND</p>
+</div>
+
+<script>
+    // 元の6ムードを「VIBES」「HEART」「DEEP」の3つへ完全に再構築した、187曲完全収録データベース
+    const songDatabase = [
+        // --- ⚡ VIBES (Hype & Groove) ---
+        { title: "GOAT", mood: "⚡ VIBES", artist: "Number_i", desc: "世界を射抜く重低音と、常識を覆す異次元のラップスキル。Number_iという絶対的な存在証明を刻み込んだ、聴く者すべての理性をシャットダウンさせる絶対王者アンセム。" },
+        { title: "INZM", mood: "⚡ VIBES", artist: "Number_i", desc: "鼓膜を鋭利に切り裂く高速ビート。スタジアムの地鳴りを想起させる圧倒的熱量とストリートの覇気が融合した、最高速度で限界を突破する爆発的キラーチューン。" },
+        { title: "BON", mood: "⚡ VIBES", artist: "Number_i", desc: "「和」の精神性と最先端のヒップホップ・ベースミュージックが奇跡の融合。脳内をジャックする強烈な中毒性と、一瞬で空気を掌握する至高のプロフェッショナル・トラック。" },
+        { title: "LAVALAVA", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "サイケSHOCK", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "ATAMI", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Numbers Ur Zone", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Kick Snare Man 2", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "i-mode", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "i_DOG", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "HIRAKEGOMA", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "INZM (Hyper Band ver.)", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "OK Complex", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "未確認領域 (MONJOE Remix)", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "ICE", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "JELLY", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Numbers", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "SQUARE_ONE", mood: "⚡ VIBES", artist: "Number_i", desc: "空間の分子を揺らす強靭なビートと、Number_iの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "乱心-RANSHIN-", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "北山宏光のソロクオリティの幕開けを鮮烈に告げた、情熱的でアグレッシブなダンスナンバー。硬質で推進力のあるビートに乗る妖艶かつ力強いボーカルが、眠っていた本能を呼び覚まします。" },
+        { title: "BET", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Drippin'", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Drivin’", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "FORM", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "JAM OUT", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Wobble", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "ADrenaline", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "BOW", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビート and Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "DREAM EATER", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "JOKER", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "NE:Ø era", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "RED STORM", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "TROUBLE", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "ULTRA", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "奪還メラメラ", mood: "⚡ VIBES", artist: "Hiromitsu Kitayama", desc: "空間の分子を揺らす強靭なビートと、Hiromitsu Kitayamaの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "CRUISIN'", mood: "⚡ VIBES", artist: "IMP.", desc: "IMP.の魂の咆哮。圧倒的なチームワークとシンクロする強靭なビートが、未来をこじ開ける圧倒的高揚感を放つ至高のトラック。" },
+        { title: "Dancin’ In My Head", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。身体の奥底から滾る本能を呼び覚まし、フロアを熱狂の渦へと叩き落とす最高峰の音像。" },
+        { title: "Magic", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Wolf Swag", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Align", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "JUSS GET ON", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "CARAMEL", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "NINNIN JACK", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "SYNERGY〜以心伝心〜", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Lady Dangerous", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Ice cream", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Butterfly", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "CHASE", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "IMP.", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "INVADER", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "KISS", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Revolution", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "BAM-BOO", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Rodeo", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Go Higher", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Tricky", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Breakthrough", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "SWITCHing", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "I Got It", mood: "⚡ VIBES", artist: "IMP.", desc: "空間の分子を揺らす強靭なビートと、IMP.の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Overnight", mood: "⚡ VIBES", artist: "IMP.(基俊介,横原悠毅)", desc: "空間の分子を揺らす強靭なビートと、IMP.(基俊介,横原悠毅)の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "REALIZE", mood: "⚡ VIBES", artist: "IMP.(影山拓也,松井奏,椿泰我)", desc: "空間の分子を揺らす強靭なビートと、IMP.(影山拓也,松井奏,椿泰我)の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "I Love Gotcha", mood: "⚡ VIBES", artist: "IMP.(鈴木大河, 佐藤新)", desc: "空間の分子を揺らす強靭なビートと、IMP.(鈴木大河, 佐藤新)の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Go Crazy", mood: "⚡ VIBES", artist: "IMP.(佐藤新,松井奏)", desc: "空間の分子を揺らす強靭なビートと、IMP.(佐藤新,松井奏)の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "T.T.M.", mood: "⚡ VIBES", artist: "IMP.(基俊介, 鈴木大河, 椿泰我)", desc: "空間の分子を揺らす強靭なビートと、IMP.(基俊介, 鈴木大河, 椿泰我)の圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Answer", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "洗練された大人のエンターテインメント。三宅健の唯一無二の声色とアーバンなダンス・グルーヴが最高にクールに融合した、深夜のハイウェイに最も似合う秀作。" },
+        { title: "I'm good", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "taxi", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "mydoll", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKE의圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "circus", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "ジェットコースター", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "DROP", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "PULSE", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Ready To Dance", mood: "⚡ VIBES", artist: "KEN MIYAKE", desc: "空間の分子を揺らす強靭なビートと、KEN MIYAKEの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Eyes to Eyes", mood: "⚡ VIBES", artist: "CLASS SEVEN", desc: "空間の分子を揺らす強靭なビートと、CLASS SEVENの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "ZAWAMEKI", mood: "⚡ VIBES", artist: "CLASS SEVEN", desc: "空間の分子を揺らす強靭なビートと、CLASS SEVENの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Moon Walking", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "DANGER", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "In My Zone", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "BACK DOWN", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "猛DASH", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "WAY UP", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "Go Getter feat. AK-69", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "CRAZY", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+        { title: "GOTCHA", mood: "⚡ VIBES", artist: "ISSEI", desc: "空間の分子を揺らす強靭なビートと、ISSEIの圧倒的なカリスマ性がシンクロする極上のトラック。" },
+
+        // --- ❤️ HEART (Pop & Emotional) ---
+        { title: "3XL", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "未確認領域", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Hard Life", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "幸せいっぱい腹一杯", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "ロミジュリ", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "iLY", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "No-Yes", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "i", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "花びらが舞う日に", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "夢の続き", mood: "❤️ HEART", artist: "Number_i", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Number_iの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "透明になりたい", mood: "❤️ HEART", artist: "平野紫耀", desc: "平野紫耀の儚くも圧倒的な表現力が宿るバラード。魂を揺さぶる美しいファルセットと、感情の機微を余すところなく捉えたピアノ旋律が、深く深く胸に突き刺さる傑作。" },
+        { title: "Bye 24/7", mood: "❤️ HEART", artist: "神宮寺勇太", desc: "神宮寺勇太が紡ぐ、切なさと前進の決意。どこかノスタルジックなサビの広がりがリスナーの記憶の引き出しをそっと開け、永遠にリフレインを求めるドラマチックなラブソング。" },
+        { title: "Recipe", mood: "❤️ HEART", artist: "岸優太", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。岸優太の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Banana (Take It Lazy)", mood: "❤️ HEART", artist: "岸優太", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。岸優太の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "BUGlitch", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "COMIC", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "ICY", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "OMG!!!", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "オズモシス", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "サニーサイドアップ", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "ASATSUYU", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Violet", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "タイムトラベラ", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "ヒロイン", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "始まりの螺旋", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "小さな春", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "波紋-HAMON-", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "赤い夜に", mood: "❤️ HEART", artist: "Hiromitsu Kitayama", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。Hiromitsu Kitayamaの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "STRANGER", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Spotlight", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Cheek to Cheek", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "ミチシルベ", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Love in love", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Heaven", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Reckless Love", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "AKANESASU", mood: "❤️ HEART", artist: "IMP.", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "それでいい。", mood: "❤️ HEART", artist: "IMP.(影山拓也,横原悠毅)", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。IMP.(影山拓也,横原悠毅)の剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "iDOLING", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "三宅健が提示する、大人のグリッターポップ。アイドルとしての誇りと王道のきらめき、そして現代のプロダクションが融合した至高の「美学」を体感するトラック。" },
+        { title: "SUNSHINE", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "スーパースター", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Love Bottle", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "さいわい", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "ドラマチック", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "dreamy reality", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "星に願いを", mood: "❤️ HEART", artist: "KEN MIYAKE", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。KEN MIYAKEの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Marmalade Romance", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Sweet Secret", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "#LoveToLove", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "miss you", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "White Love", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Endless Story", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "心にキスをした", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "手に手を", mood: "❤️ HEART", artist: "CLASS SEVEN", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。CLASS SEVENの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Perfect feat. SKRYU", mood: "❤️ HEART", artist: "ISSEI", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Just for You", mood: "❤️ HEART", artist: "ISSEI", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "We are ONE", mood: "❤️ HEART", artist: "ISSEI", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "サイレントミッドナイト", mood: "❤️ HEART", artist: "ISSEI", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+        { title: "Siren", mood: "❤️ HEART", artist: "ISSEI", desc: "胸を締め付けるほどにエモーショナルな旋律と、美しく重なるボーカルワーク。ISSEIの剥き出しの感性がリスナーの記憶と共鳴し、心の一番深い場所を鮮やかに彩る決定盤。" },
+
+        // --- 🌙 DEEP (Chill & Dark) ---
+        { title: "In-flight", mood: "🌙 DEEP", artist: "Number_i", desc: "真夜中の長距離フライトを擬似体験する、極上の浮遊感。Number_iが魅せるヴィンテージなローファイ・ヒップホップ。不要な思考を静かに溶かしていく、最上位のチルアウト。" },
+        { title: "ピンクストロベリーチョコレートフライデー", mood: "🌙 DEEP", artist: "平野紫耀", desc: "平野紫耀の甘くスモーキーなハスキーボイスが部屋を満たす至高のメロウ。贅沢なプライベートの夜、感覚をディープに研ぎ澄ませて没入するためのハイエンドな一曲。" },
+        { title: "LOOP", mood: "🌙 DEEP", artist: "神宮寺勇太", desc: "神宮寺勇太の温かみ溢れるウィスパーが耳元で静かにリフレインする。アコースティックギターのミニマルな美しさが、時間の流れを完璧にコントロールする極上の美空間。" },
+        { title: "幕ノ内", mood: "🌙 DEEP", artist: "Number_i", desc: "重厚で硬質な漆黒のベーストラックと、不敵な影を帯びたマイナーコード。不敵な笑みを浮かべるNumber_iの真骨頂であり、危険な引力で空間を引きずり込む最深の音像。" },
+        { title: "Taboo", mood: "🌙 DEEP", artist: "Number_i", desc: "踏み込んではいけない領域の興奮。ミステリアスかつ攻撃的なアンダーグラウンド・トラップが脳内を侵食し、ゾクゾクするほどクールな夜の闇を演出するスリリングな一曲。" },
+        { title: "なんかHEAVEN", mood: "🌙 DEEP", artist: "Number_i", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Number_iが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Blow Your Cover", mood: "🌙 DEEP", artist: "Number_i", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Number_iが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "GOD_i", mood: "🌙 DEEP", artist: "Number_i", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Number_iが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "2OMBIE", mood: "🌙 DEEP", artist: "Number_i", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Number_iが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "KC Vibes", mood: "🌙 DEEP", artist: "岸優太", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。岸優太が織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Can U Feel It?", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Delight", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Drippin' Overture", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "EYE Shadow", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Flores STEP", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Just Like That", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "LONER", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Luv HOLIC", mood: "🌙 Chill", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Never Say", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Selfish", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "TOTONOTTE", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "YOU & I", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "in the Moonlight", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "ink.", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "my planetarium", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "アマテラスヒカリ", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "寝ても覚めても", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "逸れた流星群", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "雨上がりのロンド", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "DON'T WANNA DIE", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "死を想起させるほどの、危険で濃厚な大人のナイト・R&B。北山宏光が放つ底知れない艶っぽさと張り詰めた冷たいビートが融合し、聴く者を美しく圧倒する。" },
+        { title: "THE BEAST", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "THE BEAST feat. RYUJI IMAICHI", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "灰になる前に", mood: "🌙 DEEP", artist: "Hiromitsu Kitayama", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。Hiromitsu Kitayamaが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Flavor Of You", mood: "🌙 DEEP", artist: "IMP.", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。IMP.が織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Out of Focus", mood: "🌙 DEEP", artist: "IMP.", desc: "冷徹な美学を宿した、IMP.のハイエンドなダーク・サイド。あえて輪郭をぼかす音響構築と影を帯びたコーラスが、都会の夜の「孤独」を最高にスタイリッシュに描き出す。" },
+        { title: "Masquerade", mood: "🌙 DEEP", artist: "IMP.", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。IMP.が織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "FLOW", mood: "🌙 DEEP", artist: "IMP.", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。IMP.が織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Unzari", mood: "🌙 DEEP", artist: "KEN MIYAKE", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。KEN MIYAKEが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "FALL", mood: "🌙 DEEP", artist: "KEN MIYAKE", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。KEN MIYAKEが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "ホーンテッド", mood: "🌙 DEEP", artist: "KEN MIYAKE", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。KEN MIYAKEが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "BOY", mood: "🌙 DEEP", artist: "KEN MIYAKE", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。KEN MIYAKEが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "100CANDLE", mood: "🌙 DEEP", artist: "KEN MIYAKE", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。KEN MIYAKEが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "水面張力。", mood: "🌙 DEEP", artist: "CLASS SEVEN", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。CLASS SEVENが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" },
+        { title: "Stuck In My Head", mood: "🌙 DEEP", artist: "ISSEI", desc: "現実の喧騒を遮断し、濃密な夜の深淵へと没入させる洗練されたアーバン・サウンド。ISSEIが織りなす浮遊感溢れるメロウな世界観が、思考を静かに溶かしていく至高のチルアウト。" }
+    ];
+
+    let currentMood = "";
+
+    function selectMood(mood, color, bgGlow) {
+        currentMood = mood;
+        
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText.includes(mood.split(' ')[1])) {
+                btn.classList.add('active');
+            }
+        });
+
+        // テーマカラー更新
+        document.documentElement.style.setProperty('--mood-color', color);
+        document.documentElement.style.setProperty('--mood-bg-glow', bgGlow);
+
+        document.getElementById('placeholder').style.display = 'none';
+        
+        shuffleCurrentMood();
+    }
+
+    function shuffleCurrentMood() {
+        if (!currentMood) return;
+
+        const filteredSongs = songDatabase.filter(song => song.mood === currentMood);
+
+        if (filteredSongs.length > 0) {
+            const randomIndex = Math.floor(Math.random() * filteredSongs.length);
+            const selectedSong = filteredSongs[randomIndex];
+
+            const card = document.getElementById('resultCard');
+            card.style.display = 'block';
+            
+            card.style.animation = 'none';
+            card.offsetHeight; 
+            card.style.animation = 'cardReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+
+            document.getElementById('moodBadge').innerText = selectedSong.mood.toUpperCase();
+            document.getElementById('songTitle').innerText = selectedSong.title;
+            document.getElementById('artistName').innerText = selectedSong.artist;
+            document.getElementById('songDescription').innerText = selectedSong.desc;
+
+            // Spotify検索クエリの最適化
+            const searchQuery = encodeURIComponent(`${selectedSong.artist} ${selectedSong.title}`);
+            document.getElementById('spotifyLink').href = `https://open.spotify.com/search/${searchQuery}`;
+        }
+    }
+</script>
+</body>
+</html>
